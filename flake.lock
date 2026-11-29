@@ -101,10 +101,10 @@
         "zjstatus": "zjstatus"
       },
       "locked": {
-        "lastModified": 1795867150,
-        "narHash": "sha256-YhJERL1hHx4sK7+qaK7zpQG+RGdWnK/w2yhvgSq9uns=",
+        "lastModified": 1795993449,
+        "narHash": "sha256-y6w3ll1xN8OVqDW88Xc0eEbbJXFfHDZl2wQvQBcrwRw=",
         "ref": "refs/heads/main",
-        "rev": "7dedad05b95812e4f2a2edf48686a70a8605a9e1",
+        "rev": "96cb817cc7b425c1a48ed9bbbda9842dbd9f8198",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Paramuno/nix-core"
