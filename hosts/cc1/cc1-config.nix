@@ -28,6 +28,7 @@
       shell = pkgs.zsh;
       lanSsh = true;
     };
+    studentEnv.enable = true; # lab command, docs/STUDENTS.md
   };
 
   # alle: full CLI + desktop package set, only these app configs
@@ -48,7 +49,6 @@
         # Apps alle opts out of from the bundles (keeps fzf git kitty lazygit ssh starship zsh)
         (lib.genAttrs
           [
-            "direnv"
             "eza"
             "fastfetch"
             "yazi"
@@ -78,12 +78,10 @@
       ];
     };
 
-  # Extra libraries for unpatched binaries (CUDA/audio wheels); nix-ld itself: roles/workstation.nix
+  # CUDA for unpatched binaries; the common libraries: features/student-env.nix
   programs.nix-ld.libraries = with pkgs; [
     cudaPackages.cudatoolkit
     cudaPackages.cudnn
-    ffmpeg
-    libsndfile
   ];
 
   services.flatpak.enable = true; # Bottles (HM nix-flatpak)

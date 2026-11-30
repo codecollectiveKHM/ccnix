@@ -13,6 +13,7 @@
       enable = true;
       lanSsh = true;
     };
+    studentEnv.enable = true;
   };
 
   home-manager.users.alle =

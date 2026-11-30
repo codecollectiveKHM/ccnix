@@ -14,6 +14,7 @@
       enable = true;
       lanSsh = true;
     };
+    studentEnv.enable = true;
   };
 
   services.flatpak.enable = true; # Bottles (HM nix-flatpak)
