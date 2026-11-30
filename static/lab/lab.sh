@@ -14,7 +14,7 @@ usage() {
   cat <<'EOF'
 lab                  menu
 lab clone <git-url>  download a tutorial (GitHub, GitLab, Codeberg...) and set up its tools
-lab new [name]       empty project (Python, pixi or blank)
+lab new [name]       empty project (Python, R/C++/CUDA, conda-style or blank)
 lab open             go to one of your projects
 lab box [name]       your Ubuntu where sudo/apt work (home: ~/boxes/<name>, ~/projects inside)
 lab gpu              GPU memory and who uses it
@@ -59,6 +59,17 @@ setup() {
       return 0
     fi
   fi
+  if [ "$kind" = conda ]; then
+    local c
+    c=$(gum choose --header "environment.yml found. Set it up with:" \
+      "recommended (locked, rebuilds exactly)" "conda-style (conda commands, ./env)") || exit 1
+    if [[ $c == conda* ]]; then
+      gum spin --show-error --title "Creating ./env from environment.yml..." -- \
+        micromamba create -y -q -p "$d/env" -f "$d/$(cd "$d" && compgen -G 'environment.y*ml' | head -1)" ||
+        die "conda environment failed, read the error above"
+      kind=mamba
+    fi
+  fi
   if [ "$kind" = conda ] || [[ $kind == pixi:* ]]; then # pixi workspace made here, not the repo's
     local f
     for f in .gitignore .gitattributes; do [ -e "$d/$f" ] || ex+=("$f"); done # pixi init adds them
@@ -95,6 +106,14 @@ EOF
         cat <<'EOF'
 watch_file pixi.lock
 eval "$(pixi shell-hook)"
+EOF
+        ;;
+      mamba)
+        ex+=(env/)
+        cat <<'EOF'
+# conda-style: `conda install` and `pip install` go into ./env
+export CONDA_PREFIX="$PWD/env"
+PATH_add env/bin
 EOF
         ;;
       node) echo "layout node" ;;
@@ -157,12 +176,18 @@ cmd_new() {
   name_ok "$name" || die "name: letters, numbers, . _ - only"
   d="$PROJECTS/$me/$name"
   [ ! -e "$d" ] || die "$d already exists: lab open"
-  kind=$(gum choose --header "Tools" "python (uv)" "pixi (conda-forge: R, C++, CUDA)" blank) || exit 0
+  kind=$(gum choose --header "Tools" "Python" "R, C++ or CUDA libraries" \
+    "conda-style (conda commands, ./env)" blank) || exit 0
   mkdir -p "$d"
   git -C "$d" init -q
   case $kind in
-    python*) (cd "$d" && uv init -q --app --python "$LAB_PYTHON") && setup "$d" python ;;
-    pixi*) (cd "$d" && pixi init -q) && setup "$d" pixi ;;
+    Python) (cd "$d" && uv init -q --app --python "$LAB_PYTHON") && setup "$d" python ;;
+    R*) (cd "$d" && pixi init -q) && setup "$d" pixi ;;
+    conda*)
+      gum spin --show-error --title "Creating ./env..." -- \
+        micromamba create -y -q -p "$d/env" -c conda-forge python="$LAB_PYTHON" pip || die "conda environment failed"
+      setup "$d" mamba
+      ;;
   esac
   identity "$d"
   enter "$d"
@@ -207,8 +232,8 @@ cmd_gpu() {
 
 cmd_logout() {
   [ "$(id -un)" = "$LAB_USER" ] || die "lab logout only runs as $LAB_USER, the shared account"
-  gum confirm "Sign out of GitHub, Claude, pi, Hugging Face and the browsers? Projects stay." || exit 0
-  local b='firefox|\.firefox-wrappe|chrome|chromium' p f
+  gum confirm "Sign out of GitHub, Claude, pi, Hugging Face, VSCodium and the browsers? Projects stay." || exit 0
+  local b='firefox|\.firefox-wrappe|chrome|chromium|codium|kwalletd6' p f
   pkill -u "$USER" -x "$b" || true
   for _ in $(seq 20); do pgrep -u "$USER" -x "$b" >/dev/null || break; sleep 0.5; done
   git credential-cache exit 2>/dev/null || true

@@ -1,6 +1,7 @@
 # Student projects with no system installs (docs/STUDENTS.md): `lab` sets up uv/pixi/node per
 # folder via direnv, nix-ld + envfs let wheels and tutorial scripts run, podman + distrobox cover
-# apt-only tutorials. alle is shared, so logins are wiped at boot and by `lab logout`.
+# apt-only tutorials, VSCodium as the editor. alle is shared, so logins are wiped at boot and by
+# `lab logout`.
 {
   config,
   lib,
@@ -28,6 +29,9 @@ let
     ".mozilla/firefox/*/key4.db"
     ".mozilla/firefox/*/sessionstore*"
     ".mozilla/firefox/*/storage"
+    ".config/VSCodium/User/globalStorage/state.vscdb*" # GitHub/Open VSX sign-ins without a keyring
+    ".local/share/kwalletd" # Plasma keyring: VSCodium, Chrome and app tokens
+    ".local/share/keyrings"
     ".bash_history"
     ".local/state/zsh-history/.zsh_history"
   ];
@@ -39,6 +43,7 @@ let
       direnv
       uv
       pixi
+      micromamba
       distrobox
       procps
       findutils
@@ -48,6 +53,20 @@ let
       LAB_WIPE = lib.concatStringsSep "\n" wipe;
     };
     text = builtins.readFile ../../../static/lab/lab.sh;
+  };
+  # `conda` for people who know it: micromamba, into the project's ./env that `cd` activates
+  conda = pkgs.writeShellApplication {
+    name = "conda";
+    runtimeInputs = [ pkgs.micromamba ];
+    text = ''
+      case ''${1:-} in
+        activate | deactivate | init)
+          echo "conda $1: not needed, cd into the project folder activates its ./env (lab open)" >&2
+          exit 0
+          ;;
+      esac
+      exec micromamba "$@"
+    '';
   };
 in
 {
@@ -103,8 +122,10 @@ in
 
     environment.systemPackages = with pkgs; [
       lab
+      conda
       uv
       pixi
+      micromamba
       nodejs
       distrobox
       podman-compose
@@ -119,6 +140,19 @@ in
         enable = true;
         nix-direnv.enable = true;
         silent = true;
+      };
+      # FHS: extensions' prebuilt language servers and debuggers run unpatched. Extensions stay
+      # writable (Open VSX); direnv makes the editor see the project's .venv/pixi/env.
+      programs.vscode = {
+        enable = true;
+        package = pkgs.vscodium.fhs;
+        profiles.default.extensions = with pkgs.vscode-extensions; [
+          ms-python.python
+          ms-python.debugpy
+          detachhead.basedpyright # Pylance isn't on Open VSX
+          ms-toolsai.jupyter
+          mkhl.direnv
+        ];
       };
       # HTTPS credentials in memory for 1 h, never on disk
       programs.git = {
