@@ -1,5 +1,5 @@
 # lab: tutorial projects in ~/projects/<you>/, tools per folder, nothing installed system-wide.
-# Packaged by modules/nixos/features/student-env.nix (LAB_WIPE). Guide: docs/STUDENTS.md
+# Packaged by modules/nixos/features/student-env.nix (LAB_USER, LAB_WIPE). Guide: docs/STUDENTS.md
 PROJECTS="$HOME/projects"
 export UV_PYTHON_PREFERENCE=only-managed # uv init/venv: uv's Python, not Nix's
 LAB_PYTHON=3.12 # when a repo doesn't say: ML wheels lag new Python releases
@@ -13,10 +13,10 @@ info() { gum log --level info "$*"; }
 usage() {
   cat <<'EOF'
 lab                  menu
-lab clone <url>      download a tutorial and set up its tools
+lab clone <git-url>  download a tutorial (GitHub, GitLab, Codeberg...) and set up its tools
 lab new [name]       empty project (Python, pixi or blank)
 lab open             go to one of your projects
-lab box [name]       Ubuntu where sudo/apt work (home: ~/boxes/<name>)
+lab box [name]       your Ubuntu where sudo/apt work (home: ~/boxes/<name>, ~/projects inside)
 lab gpu              GPU memory and who uses it
 lab logout           sign out of GitHub, Claude, browsers... before you leave
 EOF
@@ -48,15 +48,27 @@ setup() {
       kind=python
     elif [ -f "$d/package.json" ]; then
       kind=node
+    elif [ -f "$d/Cargo.toml" ]; then
+      kind="pixi:rust c-compiler" # cargo links with cc; NixOS has none on PATH
+    elif [ -f "$d/go.mod" ]; then
+      kind=pixi:go
+    elif [ -f "$d/DESCRIPTION" ] || [ -f "$d/renv.lock" ] || compgen -G "$d/*.Rproj" >/dev/null; then
+      kind=pixi:r-base
     else
-      info "No Python/conda/node files found: plain folder"
+      info "No Python/conda/node/Rust/Go/R files found: plain folder"
       return 0
     fi
   fi
-  if [ "$kind" = conda ]; then
+  if [ "$kind" = conda ] || [[ $kind == pixi:* ]]; then # pixi workspace made here, not the repo's
     local f
     for f in .gitignore .gitattributes; do [ -e "$d/$f" ] || ex+=("$f"); done # pixi init adds them
-    (cd "$d" && pixi init -q --import "$(compgen -G 'environment.y*ml' | head -1)") || die "pixi import failed"
+    if [ "$kind" = conda ]; then
+      (cd "$d" && pixi init -q --import "$(compgen -G 'environment.y*ml' | head -1)") || die "pixi import failed"
+    else
+      local pk
+      read -ra pk <<<"${kind#pixi:}"
+      (cd "$d" && pixi init -q && pixi add -q "${pk[@]}") || die "pixi setup failed"
+    fi
     ex+=(pixi.toml pixi.lock)
     kind=pixi
   fi
@@ -123,7 +135,7 @@ enter() {
 
 cmd_clone() {
   local url=${1:-} me name d
-  [ -n "$url" ] || url=$(gum input --placeholder "https://github.com/user/repo") || exit 0
+  [ -n "$url" ] || url=$(gum input --placeholder "git link: https://github.com/..., gitlab.com, codeberg.org...") || exit 0
   [ -n "$url" ] || die "need a git URL"
   name=$(basename "${url%/}" .git)
   name_ok "$name" || die "can't name a folder after $url"
@@ -165,15 +177,20 @@ cmd_open() {
   enter "$PROJECTS/$me/$p"
 }
 
+# One box per student (default: your folder's name); kept until `distrobox rm <name>`
 cmd_box() {
-  local name=${1:-ubuntu} gpu=()
+  local name=${1:-} args
+  [ -n "$name" ] || name=$(who)
   name_ok "$name" || die "name: letters, numbers, . _ - only"
   if ! distrobox list --no-color 2>/dev/null | awk -F'|' '{ gsub(/ /, "", $2); print $2 }' | grep -qxF "$name"; then
-    gum confirm "Create Ubuntu 24.04 box '$name'? sudo/apt work inside; its home is ~/boxes/$name" || exit 0
-    [ ! -e /dev/nvidiactl ] || gpu=(--additional-flags "--device nvidia.com/gpu=all")
+    gum confirm "Create Ubuntu 24.04 box '$name'? sudo/apt work inside; home ~/boxes/$name, projects in ~/projects" || exit 0
+    mkdir -p "$PROJECTS"
+    args=(--volume "$PROJECTS:$PROJECTS")
+    [ ! -e /dev/nvidiactl ] || args+=(--additional-flags "--device nvidia.com/gpu=all")
     distrobox create --yes --name "$name" --image docker.io/library/ubuntu:24.04 \
-      --home "$HOME/boxes/$name" "${gpu[@]}" || die "box creation failed"
+      --home "$HOME/boxes/$name" "${args[@]}" || die "box creation failed"
   fi
+  info "Your projects: $PROJECTS"
   exec distrobox enter "$name"
 }
 
@@ -189,6 +206,7 @@ cmd_gpu() {
 }
 
 cmd_logout() {
+  [ "$(id -un)" = "$LAB_USER" ] || die "lab logout only runs as $LAB_USER, the shared account"
   gum confirm "Sign out of GitHub, Claude, pi, Hugging Face and the browsers? Projects stay." || exit 0
   local b='firefox|\.firefox-wrappe|chrome|chromium' p f
   pkill -u "$USER" -x "$b" || true
@@ -206,10 +224,10 @@ cmd_logout() {
 menu() {
   local c
   c=$(gum choose --header "Lab — pick one" \
-    "Start from a GitHub link" "Start an empty project" "Open a project" \
+    "Start from a git link" "Start an empty project" "Open a project" \
     "Ubuntu box (sudo apt works)" "GPU status" "Sign out (before leaving)" "Help") || exit 0
   case $c in
-    "Start from a GitHub link") cmd_clone ;;
+    "Start from a git link") cmd_clone ;;
     "Start an empty project") cmd_new ;;
     "Open a project") cmd_open ;;
     "Ubuntu box"*) cmd_box ;;

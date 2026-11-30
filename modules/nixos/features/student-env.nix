@@ -43,7 +43,10 @@ let
       procps
       findutils
     ];
-    runtimeEnv.LAB_WIPE = lib.concatStringsSep "\n" wipe;
+    runtimeEnv = {
+      LAB_USER = "alle"; # `lab logout` refuses anyone else
+      LAB_WIPE = lib.concatStringsSep "\n" wipe;
+    };
     text = builtins.readFile ../../../static/lab/lab.sh;
   };
 in
