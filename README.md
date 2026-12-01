@@ -13,7 +13,9 @@ Code Collective lab NixOS fleet. Layout: [docs/TREE.md](docs/TREE.md)
 ## Daily use
 
 ```sh
-ns                 # rebuild this host (alias in modules/home/apps/zsh.nix: tree update + git add -A + nixos-rebuild)
+ns                 # rebuild this host (alias in nix-core's zsh.nix: tree update + git add -A + nixos-rebuild)
+nstest             # same, against the local nix-core checkout (core main) instead of the pinned tag
+nsd @workstation   # deploy from cc1: pull, build all, apply, nix-smoke; hosts that are off are skipped
 nix flake check    # format, deadnix, statix, gitleaks, Hyprland config, eval all hosts
 nix fmt            # nixfmt-tree
 ```
@@ -21,5 +23,8 @@ nix fmt            # nixfmt-tree
 
 ## Updates
 
-`update-flake-lock` opens a `flake.lock` PR every Monday and runs `check` on it; merge when green, then `colmena apply --on @workstation`.
+Deploy from cc1 (cc2 is off most of the time): `nsd @workstation` pulls, builds every host on cc1, applies, runs `nix-smoke` on each and skips hosts that are off. When cc2 is back on: `nsd cc2` from cc2.
+
+- **nix-core** is pinned to a release tag in `flake.nix`, so the lab only moves when you bump it: edit the tag, `nix flake lock`, commit, `nsd @workstation`. Core is edited from the personal hosts; here its checkout only pulls (`nstest` on cc1 tests core `main` against the lab).
+- **Everything else** (`nix-claude-code`, ...): `update-flake-lock` opens a `flake.lock` PR every Monday and runs `check` on it; merge when green, then `nsd @workstation`.
 Pinned by hand: pi 1.6.0 in `pkgs/pi-coding-agent.nix` (`npm view @earendil-works/pi-coding-agent version`).

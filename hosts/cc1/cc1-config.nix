@@ -11,7 +11,7 @@
   myModules.system = {
     nvidia.enable = true;
     ollama.enable = true;
-    sharedSsh.enable = true; # dell (personal tailnet) → admin@cc1:2222
+    sharedSsh.enable = true; # dell, nixlab (personal tailnet) → admin@cc1:2222
     edge0.enable = true; # docs/EDGE0.md
     comfyui = {
       enable = true;

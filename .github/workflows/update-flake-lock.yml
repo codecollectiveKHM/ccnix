@@ -1,7 +1,8 @@
 # Weekly flake.lock bump as a PR, then dispatch check.yml on it: PRs opened with
 # GITHUB_TOKEN trigger no workflows, but workflow_dispatch is exempt (no PAT needed).
 # Needs Settings → Actions → General → "Allow GitHub Actions to create and approve
-# pull requests" (and the org-level equivalent). Merge, then `colmena apply --on @workstation`.
+# pull requests" (and the org-level equivalent). Merge, then `nsd @workstation` on cc1.
+# core is pinned to a tag in flake.nix, so this never moves it: bump the tag by hand.
 name: update-flake-lock
 on:
   schedule:
