@@ -36,13 +36,7 @@
       inputs.nix-claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default # llm agent cli
       jan # llm manager
       calibre # ebook-convert
-      # remote working
-      (anydesk.overrideAttrs (old: {
-        src = fetchurl {
-          inherit (old.src) urls;
-          hash = "sha256-zS5P2eyTHZY7cBW8mQ2Q6M0lXcx9VZZTtpG3Bb6u7IQ=";
-        };
-      }))
+      anydesk # remote working
     ];
   };
 }

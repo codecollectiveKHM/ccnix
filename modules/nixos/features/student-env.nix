@@ -143,7 +143,7 @@ in
       };
       # FHS: extensions' prebuilt language servers and debuggers run unpatched. Extensions stay
       # writable (Open VSX); direnv makes the editor see the project's .venv/pixi/env.
-      programs.vscode = {
+      programs.vscodium = {
         enable = true;
         package = pkgs.vscodium.fhs;
         profiles.default.extensions = with pkgs.vscode-extensions; [
