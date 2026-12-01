@@ -33,7 +33,7 @@ pkill -f 'ssh -fN edge0-cc2'                    # close the tunnel
 ```
 
 Every ccnix host other than the server has the `edge0-<server>` endpoint and tunnel (servers: `myModules.ai.edge0Servers` in `modules/nixos/base/site.nix`).
-Port 18000, not 8000: cc1's JupyterHub holds `127.0.0.1:8000`.
+Port 18000, not 8000: cc1's JupyterHub holds `127.0.0.1:8000` (so cc1's own edge0 serves on 8001).
 
 Any other computer with Node.js 22.19+ (Linux, macOS, WSL): `edge0-connect.sh` (in nix-core's `static/scripts/`)
 installs pi 1.6.0 into `~/.local` if missing, opens the tunnel, starts edge0 if idle and adds the

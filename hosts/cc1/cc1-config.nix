@@ -12,7 +12,10 @@
     nvidia.enable = true;
     ollama.enable = true;
     sharedSsh.enable = true; # dell, nixlab (personal tailnet) → admin@cc1:2222
-    edge0.enable = true; # docs/EDGE0.md
+    edge0 = {
+      enable = true; # docs/EDGE0.md
+      port = 8001; # 8000 is JupyterHub's
+    };
     comfyui = {
       enable = true;
       tailscaleServe = true;

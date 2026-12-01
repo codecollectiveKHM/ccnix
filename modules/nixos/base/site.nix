@@ -30,6 +30,7 @@ in
           sshHost = "cc1.local";
           sshUser = "alle";
           localPort = 18001;
+          remotePort = 8001; # cc1: JupyterHub holds 8000
         };
         cc2 = {
           sshHost = "cc2.local";
