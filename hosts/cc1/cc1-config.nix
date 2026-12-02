@@ -14,7 +14,7 @@
     sharedSsh.enable = true; # dell, nixlab (personal tailnet) → admin@cc1:2222
     edge0 = {
       enable = true; # docs/EDGE0.md
-      port = 8001; # 8000 is JupyterHub's
+      port = 8010; # JupyterHub holds 8000 (hub) and 8001 (proxy API)
     };
     comfyui = {
       enable = true;

@@ -1,7 +1,7 @@
 # Edge0-145B on the lab GPUs
 
-Edge0-145B (q3k) runs as `edge0.service` on **cc2** (port 8000) and **cc1** (port 8001: cc1's
-JupyterHub holds 8000): an OpenAI/Anthropic-compatible API on loopback, ~150 tok/s decode,
+Edge0-145B (q3k) runs as `edge0.service` on **cc2** (port 8000) and **cc1** (port 8010: cc1's
+JupyterHub holds 8000-8001): an OpenAI/Anthropic-compatible API on loopback, ~150 tok/s decode,
 ~4000 tok/s prefill on a 5090. It is **on demand** and **shared**: one server per host for
 everyone, and **ollama on that host is stopped while it runs** (it comes back when edge0 stops).
 
@@ -11,7 +11,7 @@ Config: `modules/nixos/features/edge0.nix` in nix-core (server) · `myModules.ai
 | Server | API on the server | Tunnel port on clients | pi model |
 |---|---|---|---|
 | cc2 | `127.0.0.1:8000` | `18000` | Edge0 145B (cc2) |
-| cc1 | `127.0.0.1:8001` | `18001` | Edge0 145B (cc1) |
+| cc1 | `127.0.0.1:8010` | `18001` | Edge0 145B (cc1) |
 
 The personal repo adds nixlab (`18002`); nixlab is the same machine as cc2, so only one of
 them is ever up.
@@ -56,7 +56,7 @@ chmod +x edge0-connect.sh
 ./edge0-connect.sh down      # close the tunnel (status | stop-server also available)
 ```
 
-Other clients: `ssh -fN -L 18000:localhost:8000 alle@cc2.local` (cc1: `-L 18001:localhost:8001 alle@cc1.local`),
+Other clients: `ssh -fN -L 18000:localhost:8000 alle@cc2.local` (cc1: `-L 18001:localhost:8010 alle@cc1.local`),
 then any OpenAI-compatible client at `http://localhost:18000/v1`, model `edge0_145b`, any API key.
 
 ## 3. Admin (on the server)
