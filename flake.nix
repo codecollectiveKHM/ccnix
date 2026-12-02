@@ -5,7 +5,7 @@
     # Shared modules, static files and lib.mkFlake, pinned to a release tag: the lab moves when you
     # choose, `nix flake update` can't. Bump: edit the tag, `nix flake lock`, commit, `nsd @workstation`.
     # git transport, depth 1: an update fetches only what changed, not a full snapshot
-    core.url = "git+https://github.com/Paramuno/nix-core?ref=refs/tags/v2026.12.2&shallow=1";
+    core.url = "git+https://github.com/Paramuno/nix-core?ref=refs/tags/v2026.12.3&shallow=1";
     # One nixpkgs for both repos: core's lock decides
     nixpkgs.follows = "core/nixpkgs";
 
