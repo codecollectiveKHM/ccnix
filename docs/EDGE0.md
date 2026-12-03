@@ -46,15 +46,15 @@ Personal hosts with Orca keep these tunnels up permanently (`systemctl --user li
 'edge0-tunnel-*'`): don't open a manual one there, the port is already taken.
 
 Any other computer with Node.js 22.19+ (Linux, macOS, WSL): `edge0-connect.sh` (in nix-core's `static/scripts/`)
-installs pi 1.6.0 into `~/.local` if missing, opens the tunnel (default **cc2**), starts edge0 if idle and adds the
-`edge0-<host>` provider to `~/.pi/agent/models.json` (backup kept):
+installs pi 1.6.0 into `~/.local` if missing, opens the tunnel to **cc1** or **cc2** (default), starts edge0 if idle and adds the
+`edge0-<server>` provider to `~/.pi/agent/models.json` (backup kept):
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/Paramuno/nix-core/main/static/scripts/edge0-connect.sh
 chmod +x edge0-connect.sh
-./edge0-connect.sh up        # alle's password once; then pi → /model → Edge0 145B (cc2)
-./edge0-connect.sh down      # close the tunnel (status | stop-server also available)
-# cc1: prefix each call with EDGE0_HOST=cc1.local EDGE0_PORT=18001 EDGE0_REMOTE_PORT=8010
+./edge0-connect.sh up cc1    # alle's password once; then pi → /model → Edge0 145B (cc1)
+./edge0-connect.sh down cc1  # close the tunnel (status | stop-server also available)
+# both: up cc1 && up cc2 · .local not resolving: EDGE0_HOST=10.10.2.x ./edge0-connect.sh up cc1
 ```
 
 Other clients: `ssh -fN -L 18000:localhost:8000 alle@cc2.local` (cc1: `-L 18001:localhost:8010 alle@cc1.local`),
