@@ -2,7 +2,7 @@
 # GITHUB_TOKEN trigger no workflows, but workflow_dispatch is exempt (no PAT needed).
 # Needs Settings → Actions → General → "Allow GitHub Actions to create and approve
 # pull requests" (and the org-level equivalent). Merge, then `nsd @workstation` on cc1.
-# core is pinned to a tag in flake.nix, so this never moves it: bump the tag by hand.
+# Also moves core to main: review what it ships to the lab before merging.
 name: update-flake-lock
 on:
   schedule:

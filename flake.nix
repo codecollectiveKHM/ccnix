@@ -2,10 +2,10 @@
   description = "Code Collective lab: NixOS + Home Manager flake (shared modules: nix-core)";
 
   inputs = {
-    # Shared modules, static files and lib.mkFlake, pinned to a release tag: the lab moves when you
-    # choose, `nix flake update` can't. Bump: edit the tag, `nix flake lock`, commit, `nsd @workstation`.
+    # Shared modules, static files and lib.mkFlake. Follows core main; flake.lock is the pin.
+    # Ship: `nix flake update core`, commit, push, `nsdlab`.
     # git transport, depth 1: an update fetches only what changed, not a full snapshot
-    core.url = "git+https://github.com/Paramuno/nix-core?ref=refs/tags/v2026.12.5&shallow=1";
+    core.url = "git+https://github.com/Paramuno/nix-core?shallow=1";
     # One nixpkgs for both repos: core's lock decides
     nixpkgs.follows = "core/nixpkgs";
 
