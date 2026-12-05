@@ -9,8 +9,9 @@ in
   users.users.root.hashedPasswordFile = passFile;
 
   programs.ssh.startAgent = true;
-  # Tailscale SSH on :22 over the tailnet; :22 on the LAN comes from alle.lanSsh
-  services.tailscale.extraSetFlags = [ "--ssh" ];
+  # OpenSSH (keys) on :22 over the tailnet. Not Tailscale SSH: it trusts the node, so any local
+  # user (alle) would inherit root. =false, since dropping a set flag doesn't unset it
+  services.tailscale.extraSetFlags = [ "--ssh=false" ];
 
   home-manager.sharedModules = [
     # Git identity for the primary user only: alle is shared by lab users
