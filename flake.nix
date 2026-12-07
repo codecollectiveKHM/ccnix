@@ -26,6 +26,7 @@
       inherit inputs;
       root = ./.;
       tailnet = "tail92efad.ts.net"; # lab tailnet: change it here only
+      flakeDir = ".config/ccnix"; # not .config/home-manager: that's the personal repo
       keys = import ./lib/keys.nix;
       packages = import ./pkgs;
       hyprlandCheckHost = "cc1";
