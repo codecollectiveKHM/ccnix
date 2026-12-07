@@ -13,13 +13,6 @@ in
   # user (alle) would inherit root. =false, since dropping a set flag doesn't unset it
   services.tailscale.extraSetFlags = [ "--ssh=false" ];
 
-  # Drop once every host's checkout is at flakePath and the old-path symlinks are gone
-  myModules.system.smoke.checks."checkout moved" =
-    let
-      old = "/home/${user}/.config/home-manager";
-    in
-    ''[ ! -d ${old} ] || [ -L ${old} ] || { echo "mv -T ${old} ${config.myModules.host.flakePath}"; false; }'';
-
   home-manager.sharedModules = [
     # Git identity for the primary user only: alle is shared by lab users
     (
