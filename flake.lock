@@ -100,10 +100,10 @@
         "zjstatus": "zjstatus"
       },
       "locked": {
-        "lastModified": 1797817988,
-        "narHash": "sha256-p2Nt7D0nyLNTb1gwDLV7dUHaS7f2Tw7BhWMa6asyDs4=",
+        "lastModified": 1798418527,
+        "narHash": "sha256-0EDrqBACOipGF3jmG1P/OrXKzNXXYED9ryXuLzfd58c=",
         "ref": "refs/heads/main",
-        "rev": "4a074742f15ab0ec994df94fe25d4851e53f2738",
+        "rev": "41ae442945e61e597b93d5157bbde04e141c4980",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/Paramuno/nix-core"
@@ -237,11 +237,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795572073,
-        "narHash": "sha256-dT929g6fNintJEdsdn6TUBEVs+dMhkkzT1hhd5SkU0Y=",
+        "lastModified": 1798100493,
+        "narHash": "sha256-JmILMdSeRfktJIsiyOCBb2qNXvq2SGKAWmn2St/EXRg=",
         "owner": "ryoppippi",
         "repo": "nix-claude-code",
-        "rev": "01e929d9f7e6328eb6c9e9e521c73a67ac8bfe60",
+        "rev": "bd296ded72a124149ed4c900a1e69029fca4442f",
         "type": "github"
       },
       "original": {
