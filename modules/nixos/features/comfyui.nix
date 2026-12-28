@@ -72,6 +72,8 @@ in
             Type = "oneshot";
             RemainAfterExit = true;
             TimeoutStartSec = 30;
+            Restart = "on-failure"; # at boot, tailscaled is up before it has connected
+            RestartSec = 5;
             ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:8188";
             ExecStop = "${pkgs.tailscale}/bin/tailscale serve --https=443 off";
           };
