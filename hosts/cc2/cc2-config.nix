@@ -55,6 +55,15 @@
     };
   };
 
+  # Off whenever nixlab runs, so it pulls: daily, or at boot if that was missed. `boot`: the new
+  # generation starts at the next reboot, never under a running session.
+  system.autoUpgrade = {
+    enable = true;
+    flake = "github:codecollectiveKHM/ccnix";
+    upgrade = false; # flake.lock decides, no channels
+    operation = "boot";
+  };
+
   myModules.system.edge0.enable = true; # systemctl start edge0 (any user)
 
   services.flatpak.enable = true; # Bottles (HM nix-flatpak)

@@ -1,7 +1,7 @@
 # Weekly flake.lock bump as a PR, then dispatch check.yml on it: PRs opened with
 # GITHUB_TOKEN trigger no workflows, but workflow_dispatch is exempt (no PAT needed).
 # Needs Settings → Actions → General → "Allow GitHub Actions to create and approve
-# pull requests" (and the org-level equivalent). Merge, then `nsd @workstation` on cc1.
+# pull requests" (and the org-level equivalent). Merge, then `nsd lab` on cc1.
 # Also moves core to main: review what it ships to the lab before merging.
 name: update-flake-lock
 on:

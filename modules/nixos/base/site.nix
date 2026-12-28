@@ -39,6 +39,7 @@ in
           localPort = 18000;
         };
       };
+      myModules.apps.nsd.group = "lab"; # `nsd lab`: every host here
       # Every flatpak host (apps/flatpak.nix); a host's own list adds to it
       services.flatpak.packages = [
         "com.usebottles.bottles"

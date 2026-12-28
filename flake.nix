@@ -3,7 +3,7 @@
 
   inputs = {
     # Shared modules, static files and lib.mkFlake. Follows core main; flake.lock is the pin.
-    # Ship: `nix flake update core`, commit, push, `nsdlab`.
+    # Ship: `nsd bump lab` from a personal host.
     # git transport, depth 1: an update fetches only what changed, not a full snapshot
     core.url = "git+https://github.com/Paramuno/nix-core?shallow=1";
     # One nixpkgs for both repos: core's lock decides
