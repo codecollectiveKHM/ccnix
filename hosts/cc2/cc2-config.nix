@@ -4,16 +4,10 @@
   imports = [ ./cc2-hardware.nix ];
   system.stateVersion = "26.05";
 
-  myModules.roles.workstation.enable = true;
+  myModules.roles.lab.enable = true;
   myModules.system = {
-    nvidia.enable = true;
     ollama.enable = true;
     sharedSsh.enable = true; # dell, nixlab (personal tailnet) → admin@cc2:2222
-    alle = {
-      enable = true;
-      lanSsh = true;
-    };
-    studentEnv.enable = true;
   };
 
   home-manager.users.alle =
@@ -65,9 +59,6 @@
   };
 
   myModules.system.edge0.enable = true; # systemctl start edge0 (any user)
-
-  services.flatpak.enable = true; # Bottles (HM nix-flatpak)
-  fonts.packages = [ pkgs.vista-fonts ]; # Calibri, Consolas, ...
 
   environment.systemPackages = [ pkgs.ollama ];
 }

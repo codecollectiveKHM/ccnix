@@ -1,27 +1,9 @@
-{ lib, ... }:
 {
-  home.stateVersion = "25.05";
-
-  myModules.bundles = {
-    cli.enable = true;
-    dev.enable = true;
-    lab.enable = true; # gpg/pass, syncthing, AI clients, anydesk, languages
-  };
-
   # ---------------------------------
   # Packages & apps only on this host
   # ---------------------------------
 
-  myModules.apps =
-    lib.genAttrs
-      [
-        "labguide" # desktop widget (list: modules/home/apps/labguide.nix)
-        "t3code"
-        "pi" # harness
-      ]
-      (_: {
-        enable = true;
-      });
+  myModules.apps.labguide.enable = true; # desktop widget (list: modules/home/apps/labguide.nix)
 
   # --------------------------------
   # Extra settings only on this host

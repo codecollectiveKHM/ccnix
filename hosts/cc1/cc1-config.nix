@@ -7,9 +7,8 @@
   ];
   system.stateVersion = "26.05";
 
-  myModules.roles.workstation.enable = true;
+  myModules.roles.lab.enable = true;
   myModules.system = {
-    nvidia.enable = true;
     ollama.enable = true;
     sharedSsh.enable = true; # dell, nixlab (personal tailnet) → admin@cc1:2222
     edge0 = {
@@ -26,12 +25,7 @@
       torchSpec = ">=2.7";
       torchBackend = "cu128";
     };
-    alle = {
-      enable = true;
-      shell = pkgs.zsh;
-      lanSsh = true;
-    };
-    studentEnv.enable = true; # lab command, docs/STUDENTS.md
+    alle.shell = pkgs.zsh;
   };
 
   # alle: full CLI + desktop package set, only these app configs
@@ -86,9 +80,6 @@
     cudaPackages.cudatoolkit
     cudaPackages.cudnn
   ];
-
-  services.flatpak.enable = true; # Bottles (HM nix-flatpak)
-  fonts.packages = [ pkgs.vista-fonts ]; # Calibri, Consolas, ...
 
   environment.systemPackages = with pkgs; [
     ollama

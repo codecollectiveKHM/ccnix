@@ -1,13 +1,5 @@
 { lib, ... }:
 {
-  home.stateVersion = "25.05";
-
-  myModules.bundles = {
-    cli.enable = true;
-    dev.enable = true;
-    lab.enable = true; # gpg/pass, syncthing, AI clients, anydesk, languages
-  };
-
   # ---------------------------------
   # Packages & apps only on this host
   # ---------------------------------
@@ -17,8 +9,6 @@
       [
         "labguide" # desktop widget (list: modules/home/apps/labguide.nix)
         "pureref"
-        "t3code"
-        "pi" # harness
         "whisper" # whisper.cpp (CUDA) + transcribe/dictate
       ]
       (_: {

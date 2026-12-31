@@ -1,23 +1,16 @@
 # cc4 — lab workstation, RAVE
-{ pkgs, ... }:
 {
   imports = [ ./cc4-hardware.nix ];
   system.stateVersion = "26.05";
 
-  myModules.roles.workstation.enable = true;
+  myModules.roles.lab.enable = true;
   myModules.system = {
-    nvidia.enable = true;
     ollama.enable = true;
     rave = {
       enable = true;
       torchSpec = ">=2.7";
       torchBackend = "cu128";
     };
-    alle = {
-      enable = true;
-      lanSsh = true;
-    };
-    studentEnv.enable = true;
   };
 
   home-manager.users.alle = {
@@ -40,7 +33,4 @@
     "nvidia_uvm"
     "nvidia_drm"
   ];
-
-  services.flatpak.enable = true; # Bottles (HM nix-flatpak)
-  fonts.packages = [ pkgs.vista-fonts ]; # Calibri, Consolas, ...
 }
