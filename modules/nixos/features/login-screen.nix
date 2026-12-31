@@ -1,5 +1,5 @@
-# Lab login screen: SDDM's greeter runs on Weston (nix-core desktop.nix), which doesn't scale for
-# the monitor and shows no pointer with NVIDIA's hardware cursor.
+# Lab login screen on X11: on Weston (nix-core desktop.nix) NVIDIA hosts show no mouse pointer.
+# Sessions stay on Wayland. A HiDPI host sets services.xserver.dpi (96 = 100 %).
 {
   config,
   lib,
@@ -7,24 +7,18 @@
   ...
 }:
 let
-  cfg = config.services.displayManager.sddm;
-  # Weston has no option for a software cursor, only a live toggle: Super+Shift+Space, then C
-  weston = pkgs.weston.overrideAttrs (old: {
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace libweston/backend-drm/drm.c --replace-fail \
-        "device->kms_device = kms_device;" \
-        "device->kms_device = kms_device; device->cursors_are_broken = true;"
-    '';
-  });
+  dpi = if config.services.xserver.dpi == null then 96 else config.services.xserver.dpi;
 in
 {
   config = lib.mkIf config.myModules.roles.lab.enable {
-    services.displayManager.sddm.settings = {
-      General.GreeterEnvironment = "QT_USE_PHYSICAL_DPI=1"; # scale to the monitor's real size
-      Theme.CursorSize = 36; # doesn't scale with the rest
-      Wayland.CompositorCommand =
-        builtins.replaceStrings [ (lib.getExe pkgs.weston) ] [ (lib.getExe weston) ]
-          cfg.wayland.compositorCommand;
+    services.displayManager.sddm = {
+      wayland.enable = lib.mkForce false;
+      settings.Theme.CursorSize = dpi / 4;
+      # Without these: a 16 px pointer, and no scaling
+      setupScript = ''
+        printf '%s\n' 'Xcursor.theme: breeze_cursors' 'Xft.dpi: ${toString dpi}' |
+          ${lib.getExe pkgs.xrdb} -nocpp -merge
+      '';
     };
   };
 }

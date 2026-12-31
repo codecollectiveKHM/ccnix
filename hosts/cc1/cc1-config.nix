@@ -75,6 +75,8 @@
       ];
     };
 
+  services.xserver.dpi = 168; # login screen at 175 % (4K monitor)
+
   # CUDA for unpatched binaries; the common libraries: features/student-env.nix
   programs.nix-ld.libraries = with pkgs; [
     cudaPackages.cudatoolkit
