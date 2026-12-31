@@ -13,6 +13,12 @@ in
   # user (alle) would inherit root. =false, since dropping a set flag doesn't unset it
   services.tailscale.extraSetFlags = [ "--ssh=false" ];
 
+  # Never sleep: a suspended host can't be reached or deployed to
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = false;
+    AllowHibernation = false;
+  };
+
   home-manager.sharedModules = [
     # Git identity for the primary user only: alle is shared by lab users
     (

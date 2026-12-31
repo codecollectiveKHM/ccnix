@@ -31,5 +31,5 @@ nix fmt            # nixfmt-tree
 Deploy from cc1 (cc2 is off most of the time): `nsd lab` pulls, builds every host on cc1, applies, runs `nix-smoke` on each and skips hosts that are off. cc2 upgrades itself from `main` (active after its next reboot); sooner: `nsd cc2` from cc2. Driver bumps, unreachable hosts and other snags: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 - **nix-core** follows `main`; `flake.lock` pins it, so the lab only moves when you bump it: `nsd bump lab` from a personal host. Core is edited from the personal hosts; here its checkout only pulls (`nstest` on cc1 tests core `main` against the lab).
-- **Everything else** (`nix-claude-code`, ...): `update-flake-lock` opens a `flake.lock` PR every Monday and runs `check` on it; merge when green, then `nsd lab`.
+- **Everything else** moves with the same bump (`nix-claude-code`), or is pinned by rev in `flake.nix` (`comfyui-nix`).
 Pinned by hand: pi 1.6.0 in nix-core's `pkgs/pi-coding-agent/default.nix` (`npm view @earendil-works/pi-coding-agent version`).
